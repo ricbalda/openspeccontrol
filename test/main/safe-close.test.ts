@@ -2,6 +2,7 @@
 // detalle que lo dice y el diálogo Cancelar / Cerrar igual. El diálogo de
 // Electron se simula para responder cada lado.
 
+import path from 'node:path'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import type { SessionState } from '@shared/protocol.ts'
 
@@ -54,8 +55,9 @@ describe('liveWork (tarea 4.4)', () => {
 
 describe('workDetail', () => {
   it('una línea por repo, con el nombre de la carpeta y lo que se interrumpe', () => {
+    // separadores del SO: en Linux, path.basename('C:\\repos\\api') es la ruta entera
     const d = workDetail([
-      { repo: 'C:\\repos\\api', busy: true, pending: 0 },
+      { repo: path.join('C:\\', 'repos', 'api'), busy: true, pending: 0 },
       { repo: '/home/me/web', busy: false, pending: 1 },
       { repo: '/p/wait', busy: true, pending: 3 }
     ])

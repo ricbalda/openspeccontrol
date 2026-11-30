@@ -14,7 +14,9 @@ import type { OscCore, Subscriber } from '../../src/main/core/osc-core.ts'
 // (isPlanningComplete: true, a validation error) so tests can tell them apart.
 // Each invocation drops one marker file: parallel appends to a single counter
 // hit Windows sharing violations.
-const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'osc-core-changes-'))
+// realpath: en los runners de Windows TEMP suele ser una ruta corta (RUNNER~1) y
+// addRoot canonicaliza, así que el repo escaneado no coincidiría con APP
+const dir = fs.realpathSync.native(fs.mkdtempSync(path.join(os.tmpdir(), 'osc-core-changes-')))
 const counts = path.join(dir, 'runs')
 fs.mkdirSync(counts, { recursive: true })
 const cliJs = [
@@ -55,7 +57,7 @@ const { createOscCore } = await import('../../src/main/core/osc-core.ts')
 const { openspecSignature, setRefreshRetryMs, refreshView } =
   await import('../../src/main/core/openspec.ts')
 
-const DATA = fs.mkdtempSync(path.join(os.tmpdir(), 'osc-core-changes-data-'))
+const DATA = fs.realpathSync.native(fs.mkdtempSync(path.join(os.tmpdir(), 'osc-core-changes-data-')))
 delete process.env.REPOS_ROOT
 
 const WORK = path.join(dir, 'work')

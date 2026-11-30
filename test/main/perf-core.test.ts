@@ -54,7 +54,10 @@ const waitUntil = async (what: string, cond: () => boolean, timeoutMs: number): 
 }
 
 describe('sesión de más de 2000 eventos (tarea 11.5)', () => {
-  it(`registra y entrega ${EVENTS} eventos sin bloquear el bucle del proceso principal`, async () => {
+  it(`registra y entrega ${EVENTS} eventos sin bloquear el bucle del proceso principal`, async (ctx) => {
+    // los umbrales miden una máquina real (test/INFORME-FASE11.md): en los runners
+    // compartidos de CI la CPU y el disco hacen que el número no signifique nada
+    if (process.env.CI) return ctx.skip()
     const got: ServerMsg[] = []
     const sub = { id: 1, send: (m: ServerMsg) => got.push(m) } as Subscriber
     await core.handleClientMsg(sub, { type: 'subscribe', repo: repoId })
