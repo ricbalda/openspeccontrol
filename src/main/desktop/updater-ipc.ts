@@ -25,12 +25,12 @@ const { autoUpdater } = electronUpdater
 export async function confirmRestart(work: LiveWork[]): Promise<boolean> {
   const { response } = await dialog.showMessageBox({
     type: 'warning',
-    title: 'Reiniciar para actualizar',
-    message: 'Hay trabajo en curso; reiniciar lo detendrá.',
+    title: 'Restart to Update',
+    message: 'Work is in progress; restarting will stop it.',
     detail:
       `${workDetail(work)}\n` +
-      'Los procesos de los agentes se detendrán y la base de datos se cerrará de forma limpia.',
-    buttons: ['Cancelar', 'Reiniciar igual'],
+      'Agent processes will be stopped and the database will be closed cleanly.',
+    buttons: ['Cancel', 'Restart Anyway'],
     defaultId: 0,
     cancelId: 0,
     noLink: true

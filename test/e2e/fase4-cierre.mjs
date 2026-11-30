@@ -124,14 +124,14 @@ async function main() {
     assert(win('info', { AppPid: pid1 }).exists, 'la app salió sin esperar la decisión')
     const dlgCancel = uia('click-dialog', {
       AppPid: pid1,
-      Title: 'Cerrar OpenSpecControl',
-      Button: 'Cancelar',
+      Title: 'Close OpenSpecControl',
+      Button: 'Cancel',
       TimeoutSec: 20
     })
     ev.add('4.4 diálogo nativo (Cancelar)', dlgCancel)
     assert(dlgCancel.found, 'no apareció el diálogo de cierre seguro')
     assert(
-      dlgCancel.buttons && dlgCancel.buttons.includes('Cerrar igual'),
+      dlgCancel.buttons && dlgCancel.buttons.includes('Close Anyway'),
       `botones inesperados: ${JSON.stringify(dlgCancel.buttons)}`
     )
     await sleep(1000)
@@ -141,7 +141,7 @@ async function main() {
     // abierto y MainWindowHandle apuntaría a él: falso positivo de «sigue viva»)
     const dialogStillOpen = uia('dump-dialog', {
       AppPid: pid1,
-      Title: 'Cerrar OpenSpecControl',
+      Title: 'Close OpenSpecControl',
       TimeoutSec: 2
     }).found
     const visibleAfterCancel = mainInfo.visible && mainInfo.title === 'OpenSpecControl'
@@ -166,8 +166,8 @@ async function main() {
     win('close', { AppPid: pid1 })
     const dlgClose = uia('click-dialog', {
       AppPid: pid1,
-      Title: 'Cerrar OpenSpecControl',
-      Button: 'Cerrar igual',
+      Title: 'Close OpenSpecControl',
+      Button: 'Close Anyway',
       TimeoutSec: 20
     })
     ev.add('4.4 diálogo nativo (Cerrar igual)', dlgClose)
@@ -208,8 +208,8 @@ async function main() {
     ev.add('4.4 Archivo → Salir (role quit = app.quit())', { via: 'inspector del main', quitCall })
     const dlgMenu = uia('click-dialog', {
       AppPid: pid2,
-      Title: 'Cerrar OpenSpecControl',
-      Button: 'Cerrar igual',
+      Title: 'Close OpenSpecControl',
+      Button: 'Close Anyway',
       TimeoutSec: 20
     })
     ev.add('4.4 diálogo tras Salir del menú', { dialogo: dlgMenu })
@@ -232,19 +232,19 @@ async function main() {
     await ctx.cdp.crashRenderer() // Page.crash
     // el motivo debe quedar registrado en el log del main (console.error)
     const logged = await waitFor('motivo de la caída en el log', () =>
-      /El proceso de la interfaz terminó/.test(ctx.app.log()) ? true : null
+      /The interface process ended/.test(ctx.app.log()) ? true : null
     )
     const reasonLine = ctx.app
       .log()
       .split('\n')
-      .find((l) => /El proceso de la interfaz/.test(l))
+      .find((l) => /The interface process/.test(l))
     ev.add('4.7 caída del renderer', { motivo: reasonLine?.trim() })
     assert(logged, 'no se registró el motivo de la caída en el log del main')
 
     const dlgReload = uia('click-dialog', {
       AppPid: pid3,
-      Title: 'Recargar OpenSpecControl',
-      Button: 'Recargar',
+      Title: 'Reload OpenSpecControl',
+      Button: 'Reload',
       TimeoutSec: 25
     })
     ev.add('4.7 diálogo de recarga', dlgReload)
@@ -291,8 +291,8 @@ async function main() {
     win('close', { AppPid: pid3 })
     const dlgFinal = uia('click-dialog', {
       AppPid: pid3,
-      Title: 'Cerrar OpenSpecControl',
-      Button: 'Cerrar igual',
+      Title: 'Close OpenSpecControl',
+      Button: 'Close Anyway',
       TimeoutSec: 20
     })
     const exit3 = await waitExit(ctx.app.child)

@@ -6,9 +6,9 @@ import type { UpdateState } from '@shared/protocol.ts'
 /** Lo que la píldora muestra; null = nada que decir (desactivada, al día, comprobando o con error). */
 export function pillLabel(s: UpdateState | null): string | null {
   if (!s?.latest) return null
-  if (s.status === 'available') return `Descargando ${s.latest}`
-  if (s.status === 'downloading') return `Descargando ${s.latest} (${s.progress ?? 0} %)`
-  if (s.status === 'downloaded') return `Reiniciar para actualizar a ${s.latest}`
+  if (s.status === 'available') return `Downloading ${s.latest}`
+  if (s.status === 'downloading') return `Downloading ${s.latest} (${s.progress ?? 0}%)`
+  if (s.status === 'downloaded') return `Restart to update to ${s.latest}`
   return null
 }
 
@@ -19,28 +19,28 @@ export function checkResult(s: UpdateState): { text: string; level: 'info' | 'er
       return {
         text:
           s.reason === 'env'
-            ? 'Las actualizaciones están desactivadas (OSC_NO_UPDATE_CHECK=1).'
-            : 'Las actualizaciones automáticas solo funcionan en la aplicación instalada, no en desarrollo.',
+            ? 'Updates are disabled (OSC_NO_UPDATE_CHECK=1).'
+            : 'Automatic updates only work in the installed app, not in development.',
         level: 'info'
       }
     case 'idle':
-      return { text: `Ya tienes la última versión (${s.current}).`, level: 'info' }
+      return { text: `You're up to date (${s.current}).`, level: 'info' }
     case 'checking':
-      return { text: 'Buscando actualizaciones…', level: 'info' }
+      return { text: 'Checking for updates…', level: 'info' }
     case 'available':
     case 'downloading':
       return {
-        text: `Hay una versión nueva (${s.latest}); se está descargando en segundo plano.`,
+        text: `A new version (${s.latest}) is available; it is downloading in the background.`,
         level: 'info'
       }
     case 'downloaded':
       return {
-        text: `La versión ${s.latest} está lista: pulsa «Reiniciar para actualizar a ${s.latest}».`,
+        text: `Version ${s.latest} is ready: click "Restart to update to ${s.latest}".`,
         level: 'info'
       }
     case 'error':
       return {
-        text: `No se pudo buscar actualizaciones: ${s.error ?? 'error desconocido'}`,
+        text: `Could not check for updates: ${s.error ?? 'unknown error'}`,
         level: 'error'
       }
   }

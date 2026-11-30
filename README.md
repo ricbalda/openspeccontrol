@@ -75,12 +75,12 @@ OpenSpecControl helps you turn an idea into an [OpenSpec](https://github.com/Fis
 
    There is no published release yet; until the first one is out, [build it from source](#development). If your system warns about an unsigned app, see [Troubleshooting](#troubleshooting).
 
-3. **Open OpenSpecControl** and check **Ayuda → Diagnóstico de dependencias**: `node`, `npx`, `openspec` and `git` must show as found, each missing one comes with the command to install it.
-4. **Add a folder** with **Archivo → Añadir carpeta…** (`Ctrl/Cmd+O`). The folder is scanned for repositories that have an `openspec/` folder or a `.git` folder. A repository without OpenSpec offers **Initialize OpenSpec**.
-5. **Try it on a demo repository** if you want to see the whole flow first: **Ayuda → Crear repositorio de demostración…** creates a small repo with a change waiting in _In review_ and selects it.
+3. **Open OpenSpecControl** and check **Help → Dependency Diagnostics**: `node`, `npx`, `openspec` and `git` must show as found, each missing one comes with the command to install it.
+4. **Add a folder** with **File → Add Folder…** (`Ctrl/Cmd+O`). The folder is scanned for repositories that have an `openspec/` folder or a `.git` folder. A repository without OpenSpec offers **Initialize OpenSpec**.
+5. **Try it on a demo repository** if you want to see the whole flow first: **Help → Create Demo Repository…** creates a small repo with a change waiting in _In review_ and selects it.
 6. **Work a change end to end**: press **Connect** in the agent panel, _Propose_ a change (or open an existing one), comment on the documents, **Send review**, then **Build it**, _Verify_, _Sync specs_ and _Archive_, with **Create branch** and **Commit** whenever you want them.
 
-The application menus (Archivo, Editar, Ver, Ventana, Ayuda) are in Spanish; the rest of the interface is in English.
+The whole interface, including the application menus (File, Edit, View, Window, Help), is in US English.
 
 Guía de uso: [docs/QuickGuide.md](docs/QuickGuide.md)
 
@@ -162,7 +162,7 @@ OpenSpecControl needs no configuration to start. These environment variables are
 | Your repositories                                                        | The OpenSpec artifacts your agent and the `openspec` CLI write, and the branches and commits you ask for. Nothing is committed unless you press **Commit**. |
 | Electron's `userData` folder: `%APPDATA%\OpenSpecControl` (Windows), `~/Library/Application Support/OpenSpecControl` (macOS), `~/.config/OpenSpecControl` (Linux) | Chromium's own caches (`Local Storage`, `GPUCache`, ...) and the interface preferences (theme, panel widths, last repo). This is **not** the data folder above; deleting it loses no review data. |
 
-**Ayuda → Abrir carpeta de datos** opens `~/.openspeccontrol` in your file manager.
+**Help → Open Data Folder** opens `~/.openspeccontrol` in your file manager.
 
 ## Platforms
 
@@ -176,14 +176,14 @@ When the app runs on Linux against a Windows drive (`/mnt/c/...`), file watching
 
 ## Troubleshooting
 
-- **`openspec`, `npx` or `git` is "not found".** Open **Ayuda → Diagnóstico de dependencias**: it lists what the app found and the command to install what is missing. On Windows, make sure the tool works in a new terminal, then restart the app so it sees the new `PATH`.
+- **`openspec`, `npx` or `git` is "not found".** Open **Help → Dependency Diagnostics**: it lists what the app found and the command to install what is missing. On Windows, make sure the tool works in a new terminal, then restart the app so it sees the new `PATH`.
 - **macOS/Linux: it works from the terminal but not from the Dock or launcher.** Apps opened from the Dock inherit a minimal `PATH`. OpenSpecControl asks your login shell (`$SHELL -ilc`) for the real one and falls back to `/opt/homebrew/bin`, `/usr/local/bin`, `~/.volta/bin` and `~/.local/bin`. If your tools live somewhere else, add the directory in your shell profile (`~/.zprofile` or `~/.profile`), or set `OPENSPEC_BIN` to the full path of the CLI. If your shell profile waits for input or takes too long, the lookup gives up after 5 seconds and the fallback paths are used.
 - **Windows SmartScreen says "Windows protected your PC".** Builds that are not code-signed trigger it: choose _More info_ → _Run anyway_. Signed releases are built when the signing secrets are configured (see [Crear un release](#crear-un-release)).
 - **macOS Gatekeeper says the app "cannot be opened".** An app that is not notarized is blocked the first time: right-click it → _Open_ → _Open_, or run `xattr -dr com.apple.quarantine /Applications/OpenSpecControl.app`.
 - **The agent never connects.** Check that the agent's own CLI works in a terminal and is signed in. Claude Code and Codex are started with `npx`, so the first connection needs network access to download their adapter, and `npx` must be on the `PATH`.
 - **Opening the app a second time does nothing.** OpenSpecControl allows one instance per user (two would share the same database and agent sessions): launching it again only focuses the existing window.
-- **The app does not look for updates.** Updates only work in installed builds, and `OSC_NO_UPDATE_CHECK=1` turns them off. **Ayuda → Buscar actualizaciones…** forces a check.
-- **Something looks stale.** **Archivo → Volver a escanear repos** rescans your folders; **Ver → Recargar** reloads the window and replays the session.
+- **The app does not look for updates.** Updates only work in installed builds, and `OSC_NO_UPDATE_CHECK=1` turns them off. **Help → Check for Updates…** forces a check.
+- **Something looks stale.** **File → Rescan Repositories** rescans your folders; **View → Reload** reloads the window and replays the session.
 
 ## Migrating from OpenSpec Studio
 

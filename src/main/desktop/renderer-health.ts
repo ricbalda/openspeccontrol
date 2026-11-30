@@ -26,7 +26,7 @@ export interface HealthWindow {
 
 /** One line naming the reason, for the log and the dialog. */
 export function goneMessage(d: GoneDetails): string {
-  return `El proceso de la interfaz terminó (${d.reason}, código ${d.exitCode}).`
+  return `The interface process ended (${d.reason}, exit code ${d.exitCode}).`
 }
 
 /** Register the crash / hang handlers on a window (index.ts calls it right after creating it). */
@@ -36,8 +36,8 @@ export function attachRendererHealth(win: HealthWindow): void {
     void offerReload(win, goneMessage(details))
   })
   win.webContents.on('unresponsive', (_e: unknown): void => {
-    console.warn('El proceso de la interfaz no responde.')
-    void offerReload(win, 'El proceso de la interfaz no responde.')
+    console.warn('The interface process is not responding.')
+    void offerReload(win, 'The interface process is not responding.')
   })
 }
 
@@ -45,10 +45,10 @@ async function offerReload(win: HealthWindow, cause: string): Promise<void> {
   if (win.isDestroyed()) return
   const { response } = await dialog.showMessageBox({
     type: 'warning',
-    title: 'Recargar OpenSpecControl',
-    message: '¿Recargar la ventana?',
-    detail: `${cause}\nEl estado está a salvo: al recargar, la sesión y su transcript se recuperan.`,
-    buttons: ['Recargar', 'Cerrar'],
+    title: 'Reload OpenSpecControl',
+    message: 'Reload the window?',
+    detail: `${cause}\nYour state is safe: reloading recovers the session and its transcript.`,
+    buttons: ['Reload', 'Close'],
     defaultId: 0,
     cancelId: 0,
     noLink: true

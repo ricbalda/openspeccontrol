@@ -1211,6 +1211,6 @@ export function menuAction(action: MenuAction) {
       void checkForUpdates()
       break
     default:
-      toast(`Acción de menú «${action}» pendiente de su fase`)
+      toast(`Menu action "${action}" is not wired up yet`)
   }
 }

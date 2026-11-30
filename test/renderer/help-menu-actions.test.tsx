@@ -206,26 +206,26 @@ describe("menuAction 'check-updates' (tarea 9.4)", () => {
     expect(osc.createDemoRepo).not.toHaveBeenCalled()
   })
 
-  it('sin novedades: "Ya tienes la última versión"', async () => {
+  it('sin novedades: "You\'re up to date"', async () => {
     await check({ status: 'idle', current: '0.1.0' })
-    expect(toasts()).toEqual(['Ya tienes la última versión (0.1.0).'])
+    expect(toasts()).toEqual(["You're up to date (0.1.0)."])
   })
 
   it('con una versión nueva avisa de que se descarga', async () => {
     await check({ status: 'downloading', current: '0.1.0', latest: '0.1.1', progress: 12 })
     expect(toasts()).toEqual([
-      'Hay una versión nueva (0.1.1); se está descargando en segundo plano.'
+      'A new version (0.1.1) is available; it is downloading in the background.'
     ])
   })
 
   it('descargada: indica cómo reiniciar', async () => {
     await check({ status: 'downloaded', current: '0.1.0', latest: '0.1.1' })
-    expect(toasts()[0]).toContain('Reiniciar para actualizar a 0.1.1')
+    expect(toasts()[0]).toContain('Restart to update to 0.1.1')
   })
 
   it('desactivada: explica por qué (desarrollo o OSC_NO_UPDATE_CHECK)', async () => {
     await check({ status: 'disabled', current: '0.1.0', reason: 'dev' })
-    expect(toasts()[0]).toContain('no en desarrollo')
+    expect(toasts()[0]).toContain('not in development')
     useStore.setState({ toasts: [] })
     await check({ status: 'disabled', current: '0.1.0', reason: 'env' })
     expect(toasts()[0]).toContain('OSC_NO_UPDATE_CHECK=1')
@@ -233,7 +233,7 @@ describe("menuAction 'check-updates' (tarea 9.4)", () => {
 
   it('error: lo muestra como error, sin tumbar la app', async () => {
     await check({ status: 'error', current: '0.1.0', error: 'net::ERR_INTERNET_DISCONNECTED' })
-    expect(toasts()).toEqual(['No se pudo buscar actualizaciones: net::ERR_INTERNET_DISCONNECTED'])
+    expect(toasts()).toEqual(['Could not check for updates: net::ERR_INTERNET_DISCONNECTED'])
     expect(useStore.getState().toasts[0].level).toBe('error')
   })
 

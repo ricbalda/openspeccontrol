@@ -99,8 +99,8 @@ async function main() {
     await ctx.cdp.crashRenderer()
     const dlg = uia('click-dialog', {
       AppPid: pid,
-      Title: 'Recargar OpenSpecControl',
-      Button: 'Recargar',
+      Title: 'Reload OpenSpecControl',
+      Button: 'Reload',
       TimeoutSec: 25
     })
     ev.add('diálogo de recarga', dlg)
@@ -129,8 +129,8 @@ async function main() {
     win('close', { AppPid: pid })
     const dlgClose = uia('click-dialog', {
       AppPid: pid,
-      Title: 'Cerrar OpenSpecControl',
-      Button: 'Cerrar igual',
+      Title: 'Close OpenSpecControl',
+      Button: 'Close Anyway',
       TimeoutSec: 20
     })
     ev.add('cierre final', { dialogo: dlgClose.found })

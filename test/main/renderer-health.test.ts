@@ -97,7 +97,7 @@ describe('attachRendererHealth (tarea 4.7)', () => {
     f.fire('unresponsive')
     await Promise.resolve()
     expect(f.counts.reloaded).toBe(1)
-    expect((box.opts as { detail: string }).detail).toContain('no responde')
+    expect((box.opts as { detail: string }).detail).toContain('not responding')
   })
 
   it('la ventana puede morir mientras el diálogo está abierto: no se toca nada', async () => {

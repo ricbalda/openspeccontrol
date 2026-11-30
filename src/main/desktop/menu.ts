@@ -32,68 +32,68 @@ export function buildMenu(opts: {
   }
 
   const fileSubmenu: MenuItemConstructorOptions[] = [
-    { label: 'Añadir carpeta…', accelerator: 'CmdOrCtrl+O', click: emit('add-folder') },
+    { label: 'Add Folder…', accelerator: 'CmdOrCtrl+O', click: emit('add-folder') },
     {
-      label: 'Volver a escanear repos',
+      label: 'Rescan Repositories',
       accelerator: 'CmdOrCtrl+Shift+R',
       click: emit('rescan-repos')
     },
     { type: 'separator' },
     // role quit: app.quit(), que pasa por el cierre seguro de la tarea 4.4
-    { role: 'quit', label: mac ? `Salir de ${APP_NAME}` : 'Salir' }
+    { role: 'quit', label: mac ? `Quit ${APP_NAME}` : 'Quit' }
   ]
 
   const editSubmenu: MenuItemConstructorOptions[] = [
-    { role: 'undo', label: 'Deshacer' },
-    { role: 'redo', label: 'Rehacer' },
+    { role: 'undo', label: 'Undo' },
+    { role: 'redo', label: 'Redo' },
     { type: 'separator' },
-    { role: 'cut', label: 'Cortar' },
-    { role: 'copy', label: 'Copiar' },
-    { role: 'paste', label: 'Pegar' },
-    { role: 'selectAll', label: 'Seleccionar todo' }
+    { role: 'cut', label: 'Cut' },
+    { role: 'copy', label: 'Copy' },
+    { role: 'paste', label: 'Paste' },
+    { role: 'selectAll', label: 'Select All' }
   ]
 
-  const viewSubmenu: MenuItemConstructorOptions[] = [{ role: 'reload', label: 'Recargar' }]
+  const viewSubmenu: MenuItemConstructorOptions[] = [{ role: 'reload', label: 'Reload' }]
   if (!opts.packaged) {
     // una build empaquetada no ofrece DevTools (spec desktop-shell)
-    viewSubmenu.push({ role: 'toggleDevTools', label: 'Herramientas de desarrollo' })
+    viewSubmenu.push({ role: 'toggleDevTools', label: 'Developer Tools' })
   }
   viewSubmenu.push(
     { type: 'separator' },
-    { role: 'resetZoom', label: 'Tamaño real' },
-    { role: 'zoomIn', label: 'Acercar' },
-    { role: 'zoomOut', label: 'Alejar' },
+    { role: 'resetZoom', label: 'Actual Size' },
+    { role: 'zoomIn', label: 'Zoom In' },
+    { role: 'zoomOut', label: 'Zoom Out' },
     { type: 'separator' },
-    { role: 'togglefullscreen', label: 'Pantalla completa' }
+    { role: 'togglefullscreen', label: 'Toggle Full Screen' }
   )
 
   const windowSubmenu: MenuItemConstructorOptions[] = [
-    { role: 'minimize', label: 'Minimizar' },
+    { role: 'minimize', label: 'Minimize' },
     { role: 'zoom', label: 'Zoom' }
   ]
-  if (mac) windowSubmenu.push({ role: 'front', label: 'Traer todo al frente' })
-  windowSubmenu.push({ type: 'separator' }, { role: 'close', label: 'Cerrar' })
+  if (mac) windowSubmenu.push({ role: 'front', label: 'Bring All to Front' })
+  windowSubmenu.push({ type: 'separator' }, { role: 'close', label: 'Close' })
 
   const helpSubmenu: MenuItemConstructorOptions[] = [
     // Fase 5 · tarea 5.7: portar scripts/demo-repo.mjs a desktop/demo-repo.ts
-    { label: 'Crear repositorio de demostración…', click: emit('demo-repo') },
+    { label: 'Create Demo Repository…', click: emit('demo-repo') },
     // Fase 6 · tarea 6.4: tabla de herramientas (desktop/tools.ts)
-    { label: 'Diagnóstico de dependencias', click: emit('dependency-diagnostics') },
+    { label: 'Dependency Diagnostics', click: emit('dependency-diagnostics') },
     { type: 'separator' },
     // Fase 5 · tarea 5.8: shell.openPath(DATA_DIR)
-    { label: 'Abrir carpeta de datos', click: emit('open-data-folder') },
+    { label: 'Open Data Folder', click: emit('open-data-folder') },
     // Fase 9 · tarea 9.4: forzar la comprobación de actualizaciones
-    { label: 'Buscar actualizaciones…', click: emit('check-updates') },
+    { label: 'Check for Updates…', click: emit('check-updates') },
     { type: 'separator' },
-    { label: 'Documentación (GitHub)', click: () => void shell.openExternal(REPO_URL) }
+    { label: 'Documentation (GitHub)', click: () => void shell.openExternal(REPO_URL) }
   ]
 
   const menus: MenuItemConstructorOptions[] = [
-    { label: 'Archivo', submenu: fileSubmenu },
-    { label: 'Editar', submenu: editSubmenu },
-    { label: 'Ver', submenu: viewSubmenu },
-    { label: 'Ventana', submenu: windowSubmenu },
-    { label: 'Ayuda', submenu: helpSubmenu }
+    { label: 'File', submenu: fileSubmenu },
+    { label: 'Edit', submenu: editSubmenu },
+    { label: 'View', submenu: viewSubmenu },
+    { label: 'Window', submenu: windowSubmenu },
+    { label: 'Help', submenu: helpSubmenu }
   ]
   if (!mac) return menus
   // macOS: el primer menú es el de la app (Acerca de, Servicios, Ocultar…, Salir)
@@ -101,15 +101,15 @@ export function buildMenu(opts: {
     {
       label: APP_NAME,
       submenu: [
-        { role: 'about', label: `Acerca de ${APP_NAME}` },
+        { role: 'about', label: `About ${APP_NAME}` },
         { type: 'separator' },
-        { role: 'services', label: 'Servicios' },
+        { role: 'services', label: 'Services' },
         { type: 'separator' },
-        { role: 'hide', label: 'Ocultar' },
-        { role: 'hideOthers', label: 'Ocultar otras' },
-        { role: 'unhide', label: 'Mostrar todas' },
+        { role: 'hide', label: 'Hide' },
+        { role: 'hideOthers', label: 'Hide Others' },
+        { role: 'unhide', label: 'Show All' },
         { type: 'separator' },
-        { role: 'quit', label: `Salir de ${APP_NAME}` }
+        { role: 'quit', label: `Quit ${APP_NAME}` }
       ]
     },
     ...menus

@@ -32,10 +32,10 @@ export function workDetail(work: LiveWork[]): string {
     .map((w) => {
       const name = path.basename(w.repo) || w.repo
       const bits: string[] = []
-      if (w.busy) bits.push('un agente está trabajando')
-      if (w.pending === 1) bits.push('1 decisión pendiente')
-      else if (w.pending > 1) bits.push(`${w.pending} decisiones pendientes`)
-      return `- ${name}: ${bits.join(' y ')}.`
+      if (w.busy) bits.push('an agent is working')
+      if (w.pending === 1) bits.push('1 pending decision')
+      else if (w.pending > 1) bits.push(`${w.pending} pending decisions`)
+      return `- ${name}: ${bits.join(' and ')}.`
     })
     .join('\n')
 }
@@ -47,12 +47,12 @@ export function workDetail(work: LiveWork[]): string {
 export async function confirmQuit(work: LiveWork[]): Promise<boolean> {
   const { response } = await dialog.showMessageBox({
     type: 'warning',
-    title: 'Cerrar OpenSpecControl',
-    message: 'Hay trabajo en curso; cerrar lo detendrá.',
+    title: 'Close OpenSpecControl',
+    message: 'Work is in progress; closing will stop it.',
     detail:
       `${workDetail(work)}\n` +
-      'Los procesos de los agentes se detendrán y la base de datos se cerrará de forma limpia.',
-    buttons: ['Cancelar', 'Cerrar igual'],
+      'Agent processes will be stopped and the database will be closed cleanly.',
+    buttons: ['Cancel', 'Close Anyway'],
     defaultId: 0,
     cancelId: 0,
     noLink: true

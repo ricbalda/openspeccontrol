@@ -214,7 +214,7 @@ export function createUpdater(deps: UpdaterDeps): Updater {
 
     async install() {
       if (state.status !== 'downloaded') {
-        throw new OscError('conflict', 'no hay una actualización descargada que instalar')
+        throw new OscError('conflict', 'there is no downloaded update to install')
       }
       const work = deps.liveWork()
       if (work.length > 0 && !(await deps.confirmRestart(work))) return false // Cancelar: todo sigue

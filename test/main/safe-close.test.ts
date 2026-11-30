@@ -59,9 +59,9 @@ describe('workDetail', () => {
       { repo: '/home/me/web', busy: false, pending: 1 },
       { repo: '/p/wait', busy: true, pending: 3 }
     ])
-    expect(d).toContain('- api: un agente está trabajando.')
-    expect(d).toContain('- web: 1 decisión pendiente.')
-    expect(d).toContain('- wait: un agente está trabajando y 3 decisiones pendientes.')
+    expect(d).toContain('- api: an agent is working.')
+    expect(d).toContain('- web: 1 pending decision.')
+    expect(d).toContain('- wait: an agent is working and 3 pending decisions.')
   })
 })
 
@@ -85,12 +85,12 @@ describe('confirmQuit (tarea 4.4)', () => {
     await confirmQuit([{ repo: '/r/app', busy: true, pending: 0 }])
     expect(box.opts).toMatchObject({
       type: 'warning',
-      buttons: ['Cancelar', 'Cerrar igual'],
+      buttons: ['Cancel', 'Close Anyway'],
       defaultId: 0,
       cancelId: 0,
       noLink: true
     })
     expect((box.opts as { detail: string }).detail).toContain('app')
-    expect((box.opts as { detail: string }).detail).toContain('un agente está trabajando')
+    expect((box.opts as { detail: string }).detail).toContain('an agent is working')
   })
 })

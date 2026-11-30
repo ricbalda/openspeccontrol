@@ -2,7 +2,7 @@
 # Automation de Windows (System.Windows.Automation). Los diálogos de
 # dialog.showMessageBox (cierre seguro 4.4, recarga tras caída 4.7) no son DOM: se# manejan aquí.
 #
-#   click-dialog -AppPid X -Title 'Cerrar OpenSpecControl' -Button 'Cerrar igual'
+#   click-dialog -AppPid X -Title 'Close OpenSpecControl' -Button 'Close Anyway'
 #       espera el diálogo cuyo título contenga -Title entre las ventanas del
 #       proceso, lista sus botones y pulsa -Button: foco UIA al botón + Espacio (los
 #       CCPushButton del MessageBox no exponen InvokePattern y ignoran el clic

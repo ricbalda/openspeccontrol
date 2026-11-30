@@ -49,21 +49,21 @@ export function UpdatePill(): React.JSX.Element | null {
           onClick={restart}
           disabled={busy}
           className="flex items-center gap-1 py-0.5 pl-2 pr-1 hover:underline disabled:opacity-60"
-          title={`Tienes la ${u.current}. Cierra y abre la ${u.latest}; si hay un agente trabajando, se pide confirmación antes.`}
+          title={`You have ${u.current}. Close and reopen to get ${u.latest}; if an agent is working, you will be asked to confirm first.`}
         >
           <ArrowUpCircle size={12} /> {label}
         </button>
       ) : (
         <span
           className="flex items-center gap-1 py-0.5 pl-2 pr-1"
-          title={`Tienes la ${u.current}. La ${u.latest} se descarga en segundo plano.`}
+          title={`You have ${u.current}. ${u.latest} is downloading in the background.`}
         >
           <Download size={12} /> {label}
         </span>
       )}
       <button
         type="button"
-        title="Ocultar hasta la próxima versión"
+        title="Hide until the next version"
         onClick={() => {
           lsSet(DISMISS_KEY, u.latest!)
           setHidden(u.latest!)

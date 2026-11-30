@@ -66,24 +66,18 @@ describe('la plantilla (tarea 4.6)', () => {
   })
 
   it('Archivo, Editar, Ver, Ventana y Ayuda', () => {
-    expect(top(menu()).map((x) => x.label)).toEqual([
-      'Archivo',
-      'Editar',
-      'Ver',
-      'Ventana',
-      'Ayuda'
-    ])
+    expect(top(menu()).map((x) => x.label)).toEqual(['File', 'Edit', 'View', 'Window', 'Help'])
   })
 
   it('Editar trae los roles undo/redo/cut/copy/paste/selectAll (Cmd/Ctrl+C y V en inputs)', () => {
-    const roles = sub(menu(), 'Editar').map((x) => x.role)
+    const roles = sub(menu(), 'Edit').map((x) => x.role)
     for (const r of ['undo', 'redo', 'cut', 'copy', 'paste', 'selectAll'])
       expect(roles).toContain(r)
   })
 
   it('Ver: Recargar, zoom y pantalla completa; DevTools solo sin empaquetar', () => {
-    const dev = sub(buildMenu({ packaged: false, send, mac: false }), 'Ver').map((x) => x.role)
-    const prod = sub(buildMenu({ packaged: true, send, mac: false }), 'Ver').map((x) => x.role)
+    const dev = sub(buildMenu({ packaged: false, send, mac: false }), 'View').map((x) => x.role)
+    const prod = sub(buildMenu({ packaged: true, send, mac: false }), 'View').map((x) => x.role)
     expect(dev).toContain('reload')
     expect(dev).toContain('toggleDevTools')
     expect(dev).toContain('resetZoom')
@@ -92,12 +86,12 @@ describe('la plantilla (tarea 4.6)', () => {
   })
 
   it('Ventana: minimizar, zoom y cerrar', () => {
-    const roles = sub(menu(), 'Ventana').map((x) => x.role)
+    const roles = sub(menu(), 'Window').map((x) => x.role)
     expect(roles).toEqual(expect.arrayContaining(['minimize', 'zoom', 'close']))
   })
 
   it('Archivo: Salir usa role quit (pasa por el cierre seguro 4.4)', () => {
-    expect(sub(menu(), 'Archivo').some((x) => x.role === 'quit')).toBe(true)
+    expect(sub(menu(), 'File').some((x) => x.role === 'quit')).toBe(true)
   })
 })
 
@@ -107,25 +101,25 @@ describe('acciones del menú → renderer (tarea 4.6)', () => {
   })
 
   it('Archivo → Añadir carpeta… llega como ServerMsg menu add-folder', () => {
-    item(sub(menu(), 'Archivo'), 'Añadir carpeta…')!.click!()
+    item(sub(menu(), 'File'), 'Add Folder…')!.click!()
     expect(mock.sent).toEqual([{ type: 'menu', action: 'add-folder' as MenuAction }])
   })
 
   it('Archivo → Volver a escanear repos llega como menu rescan-repos', () => {
-    item(sub(menu(), 'Archivo'), 'Volver a escanear repos')!.click!()
+    item(sub(menu(), 'File'), 'Rescan Repositories')!.click!()
     expect(mock.sent).toEqual([{ type: 'menu', action: 'rescan-repos' as MenuAction }])
   })
 
   it('Ayuda: los marcadores de Fases 5/6/9 emiten su acción sin implementarla', () => {
-    const help = sub(menu(), 'Ayuda')
+    const help = sub(menu(), 'Help')
     // Fase 5 · tarea 5.7
-    item(help, 'Crear repositorio de demostración…')!.click!()
+    item(help, 'Create Demo Repository…')!.click!()
     // Fase 6 · tarea 6.4
-    item(help, 'Diagnóstico de dependencias')!.click!()
+    item(help, 'Dependency Diagnostics')!.click!()
     // Fase 5 · tarea 5.8
-    item(help, 'Abrir carpeta de datos')!.click!()
+    item(help, 'Open Data Folder')!.click!()
     // Fase 9 · tarea 9.4
-    item(help, 'Buscar actualizaciones…')!.click!()
+    item(help, 'Check for Updates…')!.click!()
     expect(mock.sent).toEqual([
       { type: 'menu', action: 'demo-repo' },
       { type: 'menu', action: 'dependency-diagnostics' },
@@ -135,7 +129,7 @@ describe('acciones del menú → renderer (tarea 4.6)', () => {
   })
 
   it('Ayuda → Documentación abre el repo en el navegador del sistema', () => {
-    item(sub(menu(), 'Ayuda'), 'Documentación (GitHub)')!.click!()
+    item(sub(menu(), 'Help'), 'Documentation (GitHub)')!.click!()
     expect(mock.externals).toEqual([REPO_URL])
   })
 })
@@ -143,14 +137,7 @@ describe('acciones del menú → renderer (tarea 4.6)', () => {
 describe('macOS', () => {
   it('el primer menú es el de la app, con Acerca de y Salir', () => {
     const m = buildMenu({ packaged: true, send, mac: true })
-    expect(top(m).map((x) => x.label)).toEqual([
-      APP_NAME,
-      'Archivo',
-      'Editar',
-      'Ver',
-      'Ventana',
-      'Ayuda'
-    ])
+    expect(top(m).map((x) => x.label)).toEqual([APP_NAME, 'File', 'Edit', 'View', 'Window', 'Help'])
     const roles = top(m)[0].submenu!.map((x) => x.role)
     expect(roles).toEqual(
       expect.arrayContaining(['about', 'services', 'hide', 'hideOthers', 'unhide', 'quit'])
@@ -159,12 +146,10 @@ describe('macOS', () => {
 
   it('Traer todo al frente solo en macOS', () => {
     expect(
-      sub(buildMenu({ packaged: true, send, mac: true }), 'Ventana').some((x) => x.role === 'front')
+      sub(buildMenu({ packaged: true, send, mac: true }), 'Window').some((x) => x.role === 'front')
     ).toBe(true)
     expect(
-      sub(buildMenu({ packaged: true, send, mac: false }), 'Ventana').some(
-        (x) => x.role === 'front'
-      )
+      sub(buildMenu({ packaged: true, send, mac: false }), 'Window').some((x) => x.role === 'front')
     ).toBe(false)
   })
 })
@@ -177,7 +162,7 @@ describe('installAppMenu', () => {
       expect(mock.template).toBeTruthy()
       expect(mock.appMenu).toEqual({ template: mock.template })
       // la plantilla instalada es la empaquetada: sin DevTools
-      const view = sub(mock.template, 'Ver').map((x) => x.role)
+      const view = sub(mock.template, 'View').map((x) => x.role)
       expect(view).not.toContain('toggleDevTools')
     } finally {
       mock.packaged = false

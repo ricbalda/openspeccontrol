@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-// UpdatePill (tarea 9.3): "Descargando x.y.z (n %)" → "Reiniciar para actualizar a x.y.z",
+// UpdatePill (tarea 9.3): "Downloading x.y.z (n%)" → "Restart to update to x.y.z",
 // el clic pide a main que reinicie (main aplica la confirmación de cierre seguro) y el aspa
 // la oculta hasta la próxima versión. Los cambios llegan como ServerMsg update_state (9.2).
 
@@ -43,7 +43,7 @@ const flush = (): Promise<void> =>
     await new Promise((r) => setTimeout(r, 0))
   })
 const restartButton = (el: HTMLElement): HTMLButtonElement | undefined =>
-  [...el.querySelectorAll('button')].find((b) => b.textContent?.includes('Reiniciar'))
+  [...el.querySelectorAll('button')].find((b) => b.textContent?.includes('Restart'))
 
 const downloading: UpdateState = {
   status: 'downloading',
@@ -90,13 +90,13 @@ describe('UpdatePill (9.3)', () => {
     }
   })
 
-  it('muestra "Descargando x.y.z (n %)" y luego "Reiniciar para actualizar a x.y.z"', () => {
+  it('muestra "Downloading x.y.z (n%)" y luego "Restart to update to x.y.z"', () => {
     const el = renderUi(<UpdatePill />)
     act(() => useStore.setState({ update: downloading }))
-    expect(el.textContent).toContain('Descargando 0.1.1 (42 %)')
+    expect(el.textContent).toContain('Downloading 0.1.1 (42%)')
     expect(restartButton(el)).toBeUndefined() // mientras descarga no se puede reiniciar
     act(() => useStore.setState({ update: downloaded }))
-    expect(el.textContent).toContain('Reiniciar para actualizar a 0.1.1')
+    expect(el.textContent).toContain('Restart to update to 0.1.1')
     expect(restartButton(el)).toBeDefined()
   })
 
@@ -108,28 +108,26 @@ describe('UpdatePill (9.3)', () => {
     await flush()
     expect(osc.installUpdate).toHaveBeenCalledTimes(1)
     expect(useStore.getState().toasts).toEqual([])
-    expect(el.textContent).toContain('Reiniciar para actualizar a 0.1.1') // se puede reintentar
+    expect(el.textContent).toContain('Restart to update to 0.1.1') // se puede reintentar
   })
 
   it('si main rechaza el reinicio, lo avisa con su mensaje', async () => {
-    osc.installUpdate.mockRejectedValue(new Error('no hay una actualización descargada'))
+    osc.installUpdate.mockRejectedValue(new Error('there is no downloaded update'))
     const el = renderUi(<UpdatePill />)
     act(() => useStore.setState({ update: downloaded }))
     await act(async () => restartButton(el)!.click())
     await flush()
-    expect(useStore.getState().toasts.map((t) => t.text)).toEqual([
-      'no hay una actualización descargada'
-    ])
+    expect(useStore.getState().toasts.map((t) => t.text)).toEqual(['there is no downloaded update'])
   })
 
-  it('"Ocultar hasta la próxima versión" la oculta para esa versión y vuelve con otra', () => {
+  it('"Hide until the next version" la oculta para esa versión y vuelve con otra', () => {
     const el = renderUi(<UpdatePill />)
     act(() => useStore.setState({ update: downloaded }))
-    const hide = el.querySelector('button[title="Ocultar hasta la próxima versión"]') as HTMLElement
+    const hide = el.querySelector('button[title="Hide until the next version"]') as HTMLElement
     act(() => hide.click())
     expect(el.textContent).toBe('')
     expect(localStorage.getItem('update-dismissed')).toBe('0.1.1')
     act(() => useStore.setState({ update: { ...downloaded, latest: '0.1.2' } }))
-    expect(el.textContent).toContain('Reiniciar para actualizar a 0.1.2')
+    expect(el.textContent).toContain('Restart to update to 0.1.2')
   })
 })
