@@ -48,28 +48,36 @@ nsis:
   uninstallDisplayName: ${productName}
   createDesktopShortcut: always
 
-# ── macOS (8.4): dmg + zip universales, hardened runtime y notarización ─────
+# ── macOS (8.4): dmg + zip por arquitectura, hardened runtime y notarización ─
 # Notarización por variables de entorno (la hace @electron/notarize al firmar):
 #  · APPLE_API_KEY + APPLE_API_KEY_ID + APPLE_API_ISSUER, o
 #  · APPLE_ID + APPLE_APP_SPECIFIC_PASSWORD + APPLE_TEAM_ID
 # Identidad Developer ID: CSC_LINK + CSC_KEY_PASSWORD (o el llavero).
 # Sin credenciales se omite la notarización con un aviso (no falla el build).
+# Un paquete por arquitectura en vez de `universal`: con Electron 45 el merge de
+# @electron/universal falla porque el `_CodeSignature/CodeResources` del framework
+# difiere entre los zips x64 y arm64.
 # No se declaran permisos de cámara, micrófono, Documentos ni Descargas
 # (no se usan): `extendInfo` queda sin esas claves.
 mac:
   category: public.app-category.developer-tools
   target:
     - target: dmg
-      arch: universal
+      arch:
+        - x64
+        - arm64
     - target: zip
-      arch: universal
+      arch:
+        - x64
+        - arm64
+  artifactName: ${productName}-${version}-${arch}.${ext}
   hardenedRuntime: true
   gatekeeperAssess: false
   entitlements: build/entitlements.mac.plist
   entitlementsInherit: build/entitlements.mac.plist
   notarize: true
 dmg:
-  artifactName: ${productName}-${version}.${ext}
+  artifactName: ${productName}-${version}-${arch}.${ext}
 
 # ── Linux (8.5): AppImage + deb para x64 y arm64, sin snap ──────────────────
 linux:

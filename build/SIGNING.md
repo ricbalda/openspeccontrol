@@ -10,7 +10,7 @@ secretos de CI en la Fase 10). Sin ellas, los builds funcionan y quedan **sin fi
 | -------------------- | ---------------------------------------------------------------------------------------- |
 | `npm run dist`       | typecheck + build + empaqueta para el SO actual                                          |
 | `npm run dist:win`   | NSIS por usuario, x64 + arm64 → `release/<version>/OpenSpecControl-<v>-<arch>-setup.exe` |
-| `npm run dist:mac`   | dmg + zip universales (solo se puede ejecutar en macOS)                                  |
+| `npm run dist:mac`   | dmg + zip por arquitectura, x64 + arm64 (solo se puede ejecutar en macOS)                |
 | `npm run dist:linux` | AppImage + deb, x64 + arm64                                                              |
 | `npm run dist:dir`   | carpeta sin instalador en `release/<version>/win-unpacked` (o equivalente)               |
 
@@ -59,5 +59,7 @@ AppImage + deb para x64 y arm64, categoría `Development`, sin snap. El `maintai
 | 8.7   | Hecha y verificada sobre `app.asar` y los instaladores de Windows.                                                                                                                                              |
 | 8.8   | **No verificable aquí**: depende de instaladores firmados y del recorrido de la Fase 3 sobre la app instalada.                                                                                                  |
 
-Riesgo conocido a vigilar en macOS: el fuse `EnableEmbeddedAsarIntegrityValidation` (Fase 7) junto a
-un build `universal` (`@electron/universal` fusiona dos `app.asar`); no se ha podido probar sin macOS.
+Riesgo conocido a vigilar en macOS: el fuse `EnableEmbeddedAsarIntegrityValidation` (Fase 7) se probó
+solo en los instaladores de Windows. Con Electron 45 el build `universal` de macOS falla en
+`@electron/universal` (el `_CodeSignature/CodeResources` del framework difiere entre los zips x64 y
+arm64), así que se publica un paquete por arquitectura; falta verificar el arranque en un Mac real.

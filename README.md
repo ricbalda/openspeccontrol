@@ -70,7 +70,7 @@ OpenSpecControl helps you turn an idea into an [OpenSpec](https://github.com/Fis
    | System  | File                                                        | Notes                                                                 |
    | ------- | ----------------------------------------------------------- | --------------------------------------------------------------------- |
    | Windows | `OpenSpecControl-<version>-<arch>-setup.exe` (`x64`, `arm64`) | Per-user install, no administrator needed                            |
-   | macOS   | `OpenSpecControl-<version>.dmg` (Intel and Apple Silicon)   | Drag the app to _Applications_                                        |
+   | macOS   | `OpenSpecControl-<version>-<arch>.dmg` (`x64`, `arm64`)     | Drag the app to _Applications_                                        |
    | Linux   | `OpenSpecControl-<version>-<arch>.AppImage` or the `.deb`   | `chmod +x` the AppImage, or install the `.deb` with `apt`/`dpkg`      |
 
    The 0.1.0 builds are unsigned, so Windows SmartScreen and macOS Gatekeeper warn on first launch (see [Troubleshooting](#troubleshooting)); you can also [build it from source](#development).
@@ -169,7 +169,7 @@ OpenSpecControl needs no configuration to start. These environment variables are
 | Platform | Installer                                    | Notes                                                                                                   |
 | -------- | -------------------------------------------- | ------------------------------------------------------------------------------------------------------- |
 | Windows  | NSIS, per user, `x64` and `arm64`            | Developed and tested here. Repos inside WSL are reachable as network folders (`\\wsl$\<distro>\...` or `\\wsl.localhost\<distro>\...`) with the CLIs installed on the Windows side. |
-| macOS    | `.dmg` and `.zip`, universal (Intel + Apple Silicon) | Not verified on a real Mac yet. On first launch from the Dock the login shell is read to find `nvm`, `volta` or Homebrew. |
+| macOS    | `.dmg` and `.zip`, one per architecture (`x64`, `arm64`) | Not verified on a real Mac yet. On first launch from the Dock the login shell is read to find `nvm`, `volta` or Homebrew. |
 | Linux    | `.AppImage` and `.deb`, `x64` and `arm64`    | Not verified on a real distribution yet. Per electron-updater, updating a `.deb` shows a system authentication prompt, while the AppImage replaces itself. |
 
 When the app runs on Linux against a Windows drive (`/mnt/c/...`), file watching switches to polling because inotify is unreliable there.
@@ -273,7 +273,7 @@ Una versión con guion (`0.2.0-beta.1`) se publica como pre-release.
 **4. Revisa el borrador** (_Releases_ → _Draft_). Debe contener, por plataforma:
 
 - Windows: un instalador por arquitectura, `OpenSpecControl-<version>-<arch>-setup.exe` (`x64` y `arm64`), y `latest.yml`.
-- macOS: `OpenSpecControl-<version>.dmg`, el `.zip` universal y `latest-mac.yml`.
+- macOS: un `.dmg` y un `.zip` por arquitectura, `OpenSpecControl-<version>-<arch>.dmg` (`x64` y `arm64`), y `latest-mac.yml`.
 - Linux: `.AppImage` y `.deb` para `x64` y `arm64`, y `latest-linux.yml` (y el equivalente de `arm64`).
 - Los `.blockmap` (descarga diferencial).
 

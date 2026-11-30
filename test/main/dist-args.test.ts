@@ -42,14 +42,15 @@ describe('electron-builder.yml', () => {
     expect(cfg.nsis.artifactName).toBe('${productName}-${version}-${arch}-setup.${ext}')
   })
 
-  it('macOS: dmg + zip universales, hardened runtime y sin permisos sobrantes', () => {
+  it('macOS: dmg + zip por arquitectura, hardened runtime y sin permisos sobrantes', () => {
     expect(cfg.mac.target).toEqual([
-      { target: 'dmg', arch: 'universal' },
-      { target: 'zip', arch: 'universal' }
+      { target: 'dmg', arch: ['x64', 'arm64'] },
+      { target: 'zip', arch: ['x64', 'arm64'] }
     ])
     expect(cfg.mac.hardenedRuntime).toBe(true)
     expect(cfg.mac.entitlements).toBe('build/entitlements.mac.plist')
-    expect(cfg.dmg.artifactName).toBe('${productName}-${version}.${ext}')
+    expect(cfg.mac.artifactName).toBe('${productName}-${version}-${arch}.${ext}')
+    expect(cfg.dmg.artifactName).toBe('${productName}-${version}-${arch}.${ext}')
     expect(JSON.stringify(cfg.mac.extendInfo ?? [])).not.toMatch(
       /Camera|Microphone|Documents|Downloads/
     )
