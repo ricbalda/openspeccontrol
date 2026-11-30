@@ -4,7 +4,7 @@
 
 OpenSpecControl helps you turn an idea into an [OpenSpec](https://github.com/Fission-AI/OpenSpec) proposal with the help of an AI coding agent, review it like a document, and let the same agent build it, with everything that matters (comments, review rounds, agent transcripts) kept on your machine.
 
-> **Status: early development (0.1.0).** The app is functional on Windows; the macOS and Linux builds, code signing and the first published release are still pending verification. Handing changes off to [Orca](https://www.onorca.dev/) and a board that monitors many changes at once are **not** implemented yet: see the [Roadmap](#roadmap).
+> **Status: early development (0.1.0).** A first, unsigned pre-release is available in [Releases](https://github.com/ricbalda/openspeccontrol/releases). The app is verified on Windows; the macOS and Linux builds, code signing and notarization are still pending verification. Handing changes off to [Orca](https://www.onorca.dev/) and a board that monitors many changes at once are **not** implemented yet: see the [Roadmap](#roadmap).
 
 ![The change rail, the notes on a change and Send review](docs/img/review.png)
 
@@ -73,7 +73,7 @@ OpenSpecControl helps you turn an idea into an [OpenSpec](https://github.com/Fis
    | macOS   | `OpenSpecControl-<version>.dmg` (Intel and Apple Silicon)   | Drag the app to _Applications_                                        |
    | Linux   | `OpenSpecControl-<version>-<arch>.AppImage` or the `.deb`   | `chmod +x` the AppImage, or install the `.deb` with `apt`/`dpkg`      |
 
-   There is no published release yet; until the first one is out, [build it from source](#development). If your system warns about an unsigned app, see [Troubleshooting](#troubleshooting).
+   The 0.1.0 builds are unsigned, so Windows SmartScreen and macOS Gatekeeper warn on first launch (see [Troubleshooting](#troubleshooting)); you can also [build it from source](#development).
 
 3. **Open OpenSpecControl** and check **Help → Dependency Diagnostics**: `node`, `npx`, `openspec` and `git` must show as found, each missing one comes with the command to install it.
 4. **Add a folder** with **File → Add Folder…** (`Ctrl/Cmd+O`). The folder is scanned for repositories that have an `openspec/` folder or a `.git` folder. A repository without OpenSpec offers **Initialize OpenSpec**.
@@ -210,7 +210,7 @@ Planned for later changes (none of this exists yet):
 
 1. **Handoff to Orca.** On approval, create an isolated [Orca](https://www.onorca.dev/) worktree for the change and launch the implementation agent there; execution backends (Orca or direct ACP).
 2. **Multi-change monitoring board** across worktrees: per-change progress from `tasks.md`, agent liveness and "needs attention" detection, status written back to Orca, and overlap detection between changes that touch the same spec.
-3. Verification and signed releases on macOS and Linux, then the first published release.
+3. Code signing and notarization, and verifying the macOS and Linux builds on real machines.
 
 ## Development
 
@@ -245,7 +245,7 @@ Signing and notarization are described in `build/SIGNING.md`. The release guide 
 
 Los releases los construye y publica en **borrador** el workflow `.github/workflows/release.yml` cuando se empuja una etiqueta `v*`. La integración continua (`.github/workflows/ci.yml`) debe estar en verde antes.
 
-**1. Configura los secretos una sola vez** (GitHub → _Settings_ → _Secrets and variables_ → _Actions_ → _New repository secret_). Solo se necesitan los **nombres** de la tabla; los valores nunca van al repositorio (detalle de cada credencial en `build/SIGNING.md`). Si falta alguno, el workflow falla en su primer trabajo, antes de construir nada, y no se genera ningún artefacto sin firmar.
+**1. Configura los secretos una sola vez** (GitHub → _Settings_ → _Secrets and variables_ → _Actions_ → _New repository secret_). Solo se necesitan los **nombres** de la tabla; los valores nunca van al repositorio (detalle de cada credencial en `build/SIGNING.md`). Los secretos son **opcionales**: si falta alguno, el release se construye igualmente **sin firmar** y el log del workflow lleva un aviso `::warning` (así se publicó la pre-release 0.1.0). Con todos puestos, Windows queda firmado y macOS firmado y notarizado.
 
 | Plataforma | Secretos                                                                                                              | Qué contienen                                                                 |
 | ---------- | --------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------- |
@@ -268,7 +268,7 @@ git push origin v0.2.0                    # dispara el workflow Release
 
 Una versión con guion (`0.2.0-beta.1`) se publica como pre-release.
 
-**3. Espera al workflow `Release`** (pestaña _Actions_). Verifica etiqueta, secretos y tests; construye Windows, macOS y Linux en runners nativos con `npm run dist:win`, `npm run dist:mac` y `npm run dist:linux`; y crea el release **en borrador**.
+**3. Espera al workflow `Release`** (pestaña _Actions_). Verifica la etiqueta y los tests (la firma es opcional), construye Windows, macOS y Linux en runners nativos con `node scripts/dist.mjs --<plataforma>`, y crea el release **en borrador**.
 
 **4. Revisa el borrador** (_Releases_ → _Draft_). Debe contener, por plataforma:
 

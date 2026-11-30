@@ -145,21 +145,23 @@ describe('release.yml (10.3)', () => {
     expect(triggers(release).push.branches).toBeUndefined()
   })
 
-  it('verify comprueba etiqueta y secretos antes de construir; build y release esperan', () => {
+  it('verify comprueba la etiqueta y avisa si faltan los secretos de firma; build y release esperan', () => {
     expect(jobs.verify.steps.some((s: any) => s.run?.includes('release-check.mjs --tag'))).toBe(
       true
     )
     expect(jobs.verify.steps.some((s: any) => s.run?.includes('--signing'))).toBe(true)
+    // sin secretos el release se construye igual: la falta de firma es un aviso, no un fallo
+    expect(jobs.verify.steps.some((s: any) => s.run?.includes('::warning'))).toBe(true)
     expect(jobs.build.needs).toBe('verify')
-    expect(jobs.release.needs).toBe('build')
+    expect(jobs.release.needs).toEqual(['build', 'verify'])
   })
 
-  it('construye Windows, macOS y Linux con los scripts dist* y sin que electron-builder publique', () => {
+  it('construye Windows, macOS y Linux con dist.mjs y sin que electron-builder publique', () => {
     const oss = jobs.build.strategy.matrix.include.map((i: any) => i.os)
     expect(oss).toEqual(['windows-latest', 'macos-latest', 'ubuntu-latest'])
     const all = runs(release).join('\n')
-    for (const s of ['dist:win', 'dist:mac', 'dist:linux']) {
-      expect(all).toMatch(new RegExp(`npm run ${s} -- --publish never`))
+    for (const s of ['--win', '--mac', '--linux']) {
+      expect(all).toContain(`node scripts/dist.mjs ${s} --publish never`)
     }
   })
 
