@@ -58,6 +58,18 @@ function killTree(child) {
   }
 }
 
+/** Espera a que el proceso termine de verdad (en Windows tarda en soltar los ficheros). */
+function waitForExit(child, ms) {
+  if (!child.pid || child.exitCode !== null) return Promise.resolve()
+  return new Promise((resolve) => {
+    const timer = setTimeout(resolve, ms)
+    child.once('exit', () => {
+      clearTimeout(timer)
+      resolve()
+    })
+  })
+}
+
 async function main() {
   if (!fs.existsSync(path.join(root, 'out', 'main', 'index.js'))) {
     throw new Error('falta out/main/index.js: ejecuta `npx electron-vite build` antes del arranque')
@@ -175,7 +187,15 @@ async function main() {
       /* ya cerrado */
     }
     killTree(child)
-    fs.rmSync(tmp, { recursive: true, force: true })
+    // Windows mantiene el SQLite abierto un instante tras matar el árbol (EBUSY al
+    // borrar): esperar la salida y reintentar. Un fallo de limpieza no reprueba el
+    // arranque; el directorio es temporal y el runner se desecha igual.
+    await waitForExit(child, 5_000)
+    try {
+      fs.rmSync(tmp, { recursive: true, force: true, maxRetries: 10, retryDelay: 250 })
+    } catch (e) {
+      console.warn(`[smoke] no se pudo borrar ${tmp}: ${e instanceof Error ? e.message : e}`)
+    }
   }
 
   const { ok, problems } = smokeVerdict({ probe, errors })
