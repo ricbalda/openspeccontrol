@@ -152,6 +152,7 @@ describe('release.yml (10.3)', () => {
     expect(jobs.verify.steps.some((s: any) => s.run?.includes('--signing'))).toBe(true)
     // sin secretos el release se construye igual: la falta de firma es un aviso, no un fallo
     expect(jobs.verify.steps.some((s: any) => s.run?.includes('::warning'))).toBe(true)
+    expect(jobs.verify.outputs.signed).toContain('steps.signing.outputs.signed')
     expect(jobs.build.needs).toBe('verify')
     expect(jobs.release.needs).toEqual(['build', 'verify'])
   })

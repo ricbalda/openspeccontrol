@@ -45,6 +45,9 @@ jobs:
     name: Verificar etiqueta, secretos y tests
     runs-on: ubuntu-latest
     timeout-minutes: 30
+    # lo lee el job release para avisar de que el borrador no está firmado
+    outputs:
+      signed: ${{ steps.signing.outputs.signed }}
     steps:
       - uses: actions/checkout@v5
 
