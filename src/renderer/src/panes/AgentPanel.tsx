@@ -1,7 +1,20 @@
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
-import { Bot, ChevronDown, Plug, Power, RotateCcw, Send, Square, Sparkles } from 'lucide-react'
+import {
+  Bot,
+  ChevronDown,
+  ChevronRight,
+  Eraser,
+  History,
+  Plug,
+  Power,
+  RotateCcw,
+  Send,
+  Square,
+  Sparkles
+} from 'lucide-react'
 import {
   cancelTurn,
+  clearTranscriptView,
   sendPrompt,
   setAgent,
   setConfig,
@@ -10,7 +23,7 @@ import {
   useStore
 } from '../store.ts'
 import { Badge, Button, cx, IconButton, Menu, MenuItem, Spinner } from '../lib/ui.tsx'
-import { fold, type Item } from '../agent/transcript.ts'
+import { fold, historyCut, type Item } from '../agent/transcript.ts'
 import { ContextMeter, TurnUsageLine } from '../agent/usage.tsx'
 import { TurnWorkLine } from '../agent/TurnWorkLine.tsx'
 import {
@@ -96,8 +109,20 @@ function Elapsed({ since }: { since: string }) {
 }
 
 export function AgentPanel() {
-  const { session, events, agents, agent, repo, repos } = useStore()
-  const { items, pending, busySince, totals } = useMemo(() => fold(events), [events])
+  const { session, events, agents, agent, repo, repos, transcriptClearedAt } = useStore()
+  // lo anterior a la sesión actual (o a «Clear panel») queda plegado: nada se borra
+  const { items, pending, busySince, totals, visibleFrom, cutId } = useMemo(() => {
+    const cut = historyCut(events, transcriptClearedAt)
+    const first = events[cut]
+    return { ...fold(events, cut), cutId: `${cut}:${first?.seq}:${first?.at}` }
+  }, [events, transcriptClearedAt])
+  // desplegado solo para este repo y este corte: otra sesión o «Clear panel» lo vuelven a plegar
+  const [openFor, setOpenFor] = useState<string | null>(null)
+  const showEarlier = openFor === `${repo}:${cutId}`
+  const earlierTurns = useMemo(
+    () => items.slice(0, visibleFrom).filter((i) => i.type === 'user').length,
+    [items, visibleFrom]
+  )
   const scroller = useRef<HTMLDivElement>(null)
   const stick = useRef(true)
   const [text, setText] = useState('')
@@ -209,6 +234,14 @@ export function AgentPanel() {
             <Square size={12} /> Stop
           </Button>
         )}
+        {/* pliega lo que se ve; con un turno en curso o una decisión pendiente quedaría oculto a medias */}
+        <IconButton
+          title="Clear panel (the history stays)"
+          disabled={session?.status === 'busy' || pending.length > 0 || visibleFrom >= items.length}
+          onClick={clearTranscriptView}
+        >
+          <Eraser size={15} />
+        </IconButton>
         {live && (
           <Menu
             align="right"
@@ -305,8 +338,31 @@ export function AgentPanel() {
             </div>
           </div>
         )}
-        {items.map((it, i) => (
-          <Row key={it.key} it={it} last={i === items.length - 1} />
+        {visibleFrom > 0 && (
+          <button
+            type="button"
+            aria-expanded={showEarlier}
+            onClick={() => setOpenFor(showEarlier ? null : `${repo}:${cutId}`)}
+            className="flex w-full items-center gap-1.5 rounded-md px-1.5 py-1 text-xs text-muted hover:bg-surface-2 hover:text-fg-2"
+          >
+            {showEarlier ? <ChevronDown size={13} /> : <ChevronRight size={13} />}
+            <History size={13} />
+            Earlier history
+            {earlierTurns > 0 && (
+              <span className="tabular-nums">
+                · {earlierTurns} {earlierTurns === 1 ? 'turn' : 'turns'}
+              </span>
+            )}
+          </button>
+        )}
+        {/* plegado no se renderiza: las sesiones largas tampoco pesan */}
+        {showEarlier &&
+          items
+            .slice(0, visibleFrom)
+            .map((it, i) => <Row key={it.key} it={it} last={i === items.length - 1} />)}
+        {showEarlier && visibleFrom < items.length && <div className="border-t border-line" />}
+        {items.slice(visibleFrom).map((it, i) => (
+          <Row key={it.key} it={it} last={visibleFrom + i === items.length - 1} />
         ))}
         {session?.status === 'busy' && pending.length === 0 && (
           <div className="flex items-center gap-2 text-xs text-muted">

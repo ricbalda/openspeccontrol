@@ -80,6 +80,9 @@ interface State {
   agent: string
   session: SessionState | null
   events: LoggedEvent[]
+  /** «Clear panel» del AgentPanel: `at` del último evento que se ocultó (por repo, en
+   *  localStorage 'transcript-cleared:<repo>'); null si nunca se limpió. No borra nada. */
+  transcriptClearedAt: string | null
   changes: ChangeSummary[]
   archived: string[]
   specs: SpecSummary[]
@@ -130,6 +133,7 @@ export const useStore = create<State>(() => ({
   agent: '',
   session: null,
   events: [],
+  transcriptClearedAt: null,
   changes: [],
   archived: [],
   specs: [],
@@ -706,7 +710,8 @@ export function activateRepo(id: string) {
     comments: [],
     rounds: [],
     focusComment: null,
-    events: []
+    events: [],
+    transcriptClearedAt: ls.get(clearedKey(id))
   })
   sendMsg({ type: 'subscribe', repo: id })
   // revalidación en segundo plano (D-A): lo guardado se ve al instante
@@ -760,6 +765,23 @@ export const stopAgent = (repoId?: string) => {
   if (repo !== get().repo) activateRepo(repo) // D-D: activar primero
   sendMsg({ type: 'stop', repo })
 }
+const clearedKey = (repo: string) => `transcript-cleared:${repo}`
+
+/**
+ * «Clear panel»: pliega bajo «Earlier history» todo lo que hay ahora en el transcript
+ * del repo activo, sin borrar el log ni tocar la sesión del agente. Guarda el `at`
+ * del último evento (historyCut compara por `at`); sin eventos no hace nada.
+ */
+export function clearTranscriptView() {
+  const r = get().repo
+  if (!r) return
+  flushEvents() // lo que aún esperaba en el lote también queda oculto
+  const at = get().events.at(-1)?.at
+  if (!at) return
+  ls.set(clearedKey(r), at)
+  set({ transcriptClearedAt: at })
+}
+
 export const cancelTurn = () => {
   const r = get().repo
   if (r) sendMsg({ type: 'cancel', repo: r })

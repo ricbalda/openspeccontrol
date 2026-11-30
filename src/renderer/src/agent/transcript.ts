@@ -71,12 +71,46 @@ export const cleanTitle = (t: string) =>
 
 const textOf = (c: any) => (c?.type === 'text' ? String(c.text ?? '') : '')
 
-/** Fold the raw event log into display items (streamed chunks merged, tool calls updated in place). */
-export function fold(entries: LoggedEvent[]): {
+/**
+ * Aviso con el que empieza cada sesión del agente. Depende de los textos que emite
+ * AgentSession.start() en src/main/core/acp/hub.ts («New X session started.» /
+ * «Resumed X session.»): si cambian allí, hay que cambiarlos aquí.
+ */
+export const SESSION_START = /^(New .+ session started|Resumed .+ session)\.$/
+
+/**
+ * Índice del primer evento visible del panel: lo anterior queda plegado bajo
+ * «Earlier history». Es el máximo entre el último aviso de inicio de sesión (que
+ * sigue visible, como primera línea de la sesión) y el evento siguiente al último
+ * con `at <= clearedAt` (la marca de «Clear panel»). Se compara por `at` y no por
+ * `seq` porque `seq` vuelve a empezar en 1 cuando una sesión nueva borra el log:
+ * una marca antigua nunca oculta los eventos de una sesión nueva.
+ */
+export function historyCut(entries: LoggedEvent[], clearedAt?: string | null): number {
+  let cut = 0
+  for (let i = 0; i < entries.length; i++) {
+    const { at, event: e } = entries[i]
+    if (e.kind === 'notice' && SESSION_START.test(e.text)) cut = Math.max(cut, i)
+    if (clearedAt && at <= clearedAt) cut = Math.max(cut, i + 1)
+  }
+  return cut
+}
+
+/**
+ * Fold the raw event log into display items (streamed chunks merged, tool calls updated in place).
+ * `cut` (de historyCut) separa lo plegado: `items.slice(0, visibleFrom)` es el historial
+ * anterior. Nada se fusiona a través del corte; `pending`, `busySince` y `totals` se
+ * calculan sobre todo el log.
+ */
+export function fold(
+  entries: LoggedEvent[],
+  cut = 0
+): {
   items: Item[]
   pending: Item[]
   busySince: string | null
   totals: UsageTotals
+  visibleFrom: number
 } {
   const items: Item[] = []
   const tools = new Map<string, ToolItem>()
@@ -98,6 +132,8 @@ export function fold(entries: LoggedEvent[]): {
 
   let last: Item | undefined
   let plan: Extract<Item, { type: 'plan' }> | null = null
+  // con todo el log plegado (cut === entries.length) no queda nada visible
+  let visibleFrom = cut > 0 && cut >= entries.length ? Infinity : 0
   let busySince: string | null = null
   let totals = noUsage()
   // tool calls and file writes of the turn in progress
@@ -109,9 +145,16 @@ export function fold(entries: LoggedEvent[]): {
     writes: string[]
   }[] = []
 
-  for (const { seq, at, event: e } of entries) {
+  for (let i = 0; i < entries.length; i++) {
+    const { seq, at, event: e } = entries[i]
     const key = String(seq)
     last = items.at(-1)
+    if (i === cut && cut > 0) {
+      // lo visible empieza aquí: un trozo de mensaje o un file_write no se pega a lo plegado
+      last = undefined
+      plan = null
+      visibleFrom = items.length
+    }
     switch (e.kind) {
       case 'user':
         items.push({ type: 'user', key, text: e.text, label: e.label, at })
@@ -226,7 +269,7 @@ export function fold(entries: LoggedEvent[]): {
   const pending = items.filter(
     (i) => (i.type === 'permission' || i.type === 'elicitation') && !i.resolved
   )
-  return { items, pending, busySince, totals }
+  return { items, pending, busySince, totals, visibleFrom: Math.min(visibleFrom, items.length) }
 }
 
 const EDIT_KINDS = new Set(['edit', 'delete', 'move'])

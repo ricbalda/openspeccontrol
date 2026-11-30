@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import type { AgentEvent, LoggedEvent } from '@shared/protocol.ts'
-import { cleanTitle, fold } from '../../src/renderer/src/agent/transcript.ts'
+import { cleanTitle, fold, historyCut } from '../../src/renderer/src/agent/transcript.ts'
 
 let seq = 0
 const log = (...events: AgentEvent[]): LoggedEvent[] =>
@@ -192,5 +192,90 @@ describe('turn work summary', () => {
       commands: [{ title: 'npm test', status: 'failed' }],
       files: ['/r/src/app.js', '/r/src/routes/hello.js', 'openspec/changes/c1/tasks.md']
     })
+  })
+})
+
+// Plegar el historial del AgentPanel: lo anterior a la sesión actual (o a «Clear
+// panel») queda bajo «Earlier history» sin borrar nada del log. historyCut compara
+// por `at`: estos logs llevan marcas ISO reales (como db.ts) y `seq` desde 1, como
+// un log recién empezado.
+const logAt = (...events: AgentEvent[]): LoggedEvent[] =>
+  events.map((event, i) => ({
+    seq: i + 1,
+    at: new Date(Date.UTC(2026, 0, 2, 0, 0, i)).toISOString(),
+    event
+  }))
+
+describe('historyCut', () => {
+  const notice = (text: string): AgentEvent => ({ kind: 'notice', level: 'info', text })
+
+  it('shows everything when no session started in the log', () => {
+    expect(historyCut([])).toBe(0)
+    expect(
+      historyCut(logAt({ kind: 'user', text: 'hi' }, chunk('agent_message_chunk', 'yo')))
+    ).toBe(0)
+  })
+
+  it('starts at the last session notice, which stays visible', () => {
+    const entries = logAt(
+      notice('New Claude session started.'),
+      { kind: 'user', text: 'a' },
+      notice('Resumed Claude session.'),
+      { kind: 'user', text: 'b' },
+      notice('Resumed Claude session.'),
+      { kind: 'user', text: 'c' }
+    )
+    expect(historyCut(entries)).toBe(4)
+    // otros avisos no cortan
+    expect(historyCut(logAt({ kind: 'user', text: 'x' }, notice('Agent exited.')))).toBe(0)
+  })
+
+  it('hides up to the cleared mark, inclusive, and keeps the later of both cuts', () => {
+    const entries = logAt(
+      notice('Resumed Claude session.'),
+      { kind: 'user', text: 'a' },
+      { kind: 'turn_end', stopReason: 'end_turn' },
+      { kind: 'user', text: 'b' }
+    )
+    expect(historyCut(entries, entries[2].at)).toBe(3)
+    expect(historyCut(entries, entries[3].at)).toBe(4) // todo oculto
+    // una marca anterior a la sesión actual no adelanta el corte
+    expect(historyCut(entries, '2000-01-01T00:00:00Z')).toBe(0)
+    // tras «New session» el log empieza de nuevo: una marca vieja ya no oculta nada
+    expect(historyCut(logAt({ kind: 'user', text: 'z' }), '2000-01-01T00:00:00Z')).toBe(0)
+  })
+})
+
+describe('fold with a cut', () => {
+  it('reports where the visible items start', () => {
+    const entries = logAt(
+      { kind: 'user', text: 'old' },
+      chunk('agent_message_chunk', 'old reply'),
+      { kind: 'turn_end', stopReason: 'end_turn' },
+      { kind: 'notice', level: 'info', text: 'Resumed Claude session.' },
+      { kind: 'user', text: 'new' }
+    )
+    const { items, visibleFrom } = fold(entries, historyCut(entries))
+    expect(visibleFrom).toBe(3)
+    expect(items.slice(visibleFrom).map((i) => i.type)).toEqual(['notice', 'user'])
+    expect(fold(entries).visibleFrom).toBe(0)
+    expect(fold(entries, entries.length).visibleFrom).toBe(items.length)
+  })
+
+  it('never merges a streamed chunk into a folded item', () => {
+    const entries = logAt(chunk('agent_message_chunk', 'Hel'), chunk('agent_message_chunk', 'lo'))
+    const { items, visibleFrom } = fold(entries, 1)
+    expect(items.map((i) => (i as { text: string }).text)).toEqual(['Hel', 'lo'])
+    expect(visibleFrom).toBe(1)
+  })
+
+  it('keeps a pending request that is folded away', () => {
+    const entries = logAt(
+      { kind: 'permission', id: 'p1', toolCall: { toolCallId: 't1' }, options: [] },
+      { kind: 'notice', level: 'info', text: 'Resumed Claude session.' }
+    )
+    const { pending, visibleFrom } = fold(entries, historyCut(entries))
+    expect(visibleFrom).toBe(1)
+    expect(pending.map((i) => i.type)).toEqual(['permission'])
   })
 })
