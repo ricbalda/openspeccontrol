@@ -24,7 +24,8 @@ const fingerprint = (dir: string): string => {
 }
 
 const mkStudio = () => {
-  const from = fs.mkdtempSync(path.join(os.tmpdir(), 'osc-imp-src-'))
+  // realpath: en macOS os.tmpdir() es /var/... y el real es /private/var/...
+  const from = fs.realpathSync.native(fs.mkdtempSync(path.join(os.tmpdir(), 'osc-imp-src-')))
   const db = new DatabaseSync(path.join(from, 'studio.db'))
   db.exec(
     "CREATE TABLE comments (id TEXT PRIMARY KEY, repo TEXT); INSERT INTO comments VALUES ('c1', '/repos/app')"

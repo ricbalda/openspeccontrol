@@ -57,7 +57,9 @@ const { createOscCore } = await import('../../src/main/core/osc-core.ts')
 const { openspecSignature, setRefreshRetryMs, refreshView } =
   await import('../../src/main/core/openspec.ts')
 
-const DATA = fs.realpathSync.native(fs.mkdtempSync(path.join(os.tmpdir(), 'osc-core-changes-data-')))
+const DATA = fs.realpathSync.native(
+  fs.mkdtempSync(path.join(os.tmpdir(), 'osc-core-changes-data-'))
+)
 delete process.env.REPOS_ROOT
 
 const WORK = path.join(dir, 'work')
